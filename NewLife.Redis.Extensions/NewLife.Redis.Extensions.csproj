@@ -37,7 +37,7 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.Redis</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;$(AssemblyName)</PackageTags>
-    <PackageReleaseNotes>升级至NewLife.Core 12与NewLife.Redis 7.0（跨主版本，需重新编译）；运行时异常与日志消息接入31种语言词表，日志前缀不参与翻译；启用AOT/裁剪分析器门禁；程序集标题与包描述英文化并保留双语</PackageReleaseNotes>
+    <PackageReleaseNotes>新增net11.0目标框架；依赖NewLife.Redis 7.0与NewLife.Core 12.1.2026.1201正式版，各目标框架Microsoft.Extensions升级到最新补丁（net8.0 8.0.34、net9.0 9.0.23、net10.0 10.0.15）；承接核心包连接池槽位泄漏（池满异常）修复</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -47,7 +47,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.401">
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -67,7 +67,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="5.0.0" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="5.0.0" />
     <!-- 传递依赖安全下限：SS.Xml 5.x 线无修复版，对齐 6.0.1（GHSA-2m65-m22p-9wjw）；Pkcs 取 6.0.5（修复线 ≥6.0.3，GHSA-555c-2p6r-68mm） -->
-    <PackageReference Include="System.Security.Cryptography.Xml" Version="6.0.1" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="6.0.2" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="6.0.5" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)'=='net6.0' Or '$(TargetFramework)'=='netstandard2.0' Or '$(TargetFramework)'=='netstandard2.1'">
@@ -85,22 +85,22 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="7.0.3" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)'=='net8.0'">
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="8.0.32" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="8.0.34" />
     <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.2" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)'=='net9.0'">
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="9.0.21" />
-    <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="9.0.21" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.21" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.21" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="9.0.23" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="9.0.23" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.23" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.23" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)'=='net10.0'">
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="10.0.13" />
-    <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.13" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.13" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.13" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.15" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)'=='net11.0'">
     <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="11.0.0" />

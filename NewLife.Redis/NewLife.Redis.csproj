@@ -38,7 +38,7 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.Redis</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;$(AssemblyName)</PackageTags>
-    <PackageReleaseNotes>升级至NewLife.Core 12（跨主版本，基于Core v11编译的调用方需重新编译）；新增Redis事务（MULTI/EXEC/WATCH）与持久化、Stream XAUTOCLAIM、有序集合、键命令等20余条命令；内置OpenTelemetry埋点，支持Valkey检测与阿里云TairZSet；新增net8.0目标并适配NativeAOT；运行时消息支持31种语言；修复集群MOVED与哨兵切换、PubSub退订泄漏、延迟队列乱序、Stream元数据解码等问题</PackageReleaseNotes>
+    <PackageReleaseNotes>依赖NewLife.Core升级至12.1.2026.1201正式版（发包工程不再引用beta）；修复连接异常销毁后槽位未归还、繁忙数达到池上限后申请失败的连接池占满异常；AOT分析器与ILC维持0告警，AotSmoke新增31种语言词表与英文回退的原生冒烟（场景24）</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -55,14 +55,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.401">
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NewLife.Core" Version="12.0.2026.1109-beta0553" />
+    <PackageReference Include="NewLife.Core" Version="12.1.2026.1201" />
   </ItemGroup>
 
   <ItemGroup>
