@@ -68,7 +68,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 
 | Item | Cobertura |
 | --- | --- |
-| Frameworks de destino | Um único pacote: net45, net461, netstandard2.0, netstandard2.1, net8.0; as extensões acrescentam netcoreapp3.1 → net10 |
+| Frameworks de destino | Um único pacote: net45, net461, netstandard2.0, netstandard2.1, net8.0; as extensões acrescentam netcoreapp3.1 → net11 |
 | Sistemas operacionais e arquiteturas | Windows, Linux, macOS, Android, iOS; x64, arm64, loongarch64, riscv64, s390x |
 | NativeAOT | O `net8.0` é distribuído com verificações `IsAotCompatible`; o `AotSmoke/` e a matriz de smoke test da CI cobrem win-x64 / linux-x64 / linux-arm64 / linux-la64 (LA64 via QEMU), com win-arm64, macOS e RIDs musl compilados nativamente. linux-x64 é o gate bloqueante, os demais estão em observação — veja [Compatibilidade com AOT](Doc/AOT兼容性分析.md) |
 
@@ -173,7 +173,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 
 | Capacidade | Principais características |
 | --- | --- |
-| Múltiplos alvos | net45 / net461 / netstandard2.0 / netstandard2.1 / net8.0; os pacotes de extensão cobrem netcoreapp3.1 → net10. |
+| Múltiplos alvos | net45 / net461 / netstandard2.0 / netstandard2.1 / net8.0; os pacotes de extensão cobrem netcoreapp3.1 → net11. |
 | Nome forte | Assinado com `newlife.snk` para que os assemblies possam ser recompilados e substituídos. |
 | NativeAOT | Verificações estáticas `IsAotCompatible`, o projeto `AotSmoke/` e uma matriz de CI multi-RID. |
 | Pacote ASP.NET Core | `NewLife.Redis.Extensions` registra `IDistributedCache` e `FullRedis` via `AddRedisCaching`. |

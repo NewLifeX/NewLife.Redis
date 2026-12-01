@@ -1,6 +1,9 @@
 # NewLife.Redis ChangeLog
 
-## v7.0.2026.1026 (2026-10-26)
+## v7.0.2026.1201 (2026-12-01)
+
+### New Features
+- **New net11.0 target framework**: `NewLife.Redis.Extensions` now ships a net11.0 asset; the test project, AOT analyzer gate, CI test matrix and package-asset validation all cover net11.0 (including the `-windows` variants)
 
 ### Bug Fixes
 - **[fix]** Fixed pool-slot leaks that threw `PoolFullException` after a broken client was destroyed and `Pool.Return` was skipped (for example AllPool reporting 100,000 busy items at the maximum)
@@ -8,6 +11,23 @@
 - Moved `TryDispose` ahead of `if (++i >= Retry) throw`. The previous order threw on the last attempt before disposal, and `finally` returned the broken client to the free list. A `RedisException`, and any non-network exception, still returns a live client
 - `Redis.Execute` / `ExecuteAsync`, `FullRedis` node execution and `ExecuteAsync`, a failed PubSub unsubscribe, and a failed transaction `DISCARD` all follow the same rule: dispose an unusable client, then `Return`
 - **Tests**: `PoolFullExceptionReproTests` uses a pool named All and fails more times than `PoolMax`. Before the fix this throws a pool-full exception; after the fix the busy count stays 0
+
+### Tests & Quality
+- **AOT analyzer gate**: fixed the IL2095 produced by the rewrite after Core added a preservation annotation to `Cache.CreateEventBus`, dropped the former IL2091 suppression, and kept both analyzer and ILC at zero warnings
+- **AotSmoke scenario 24**: a NativeAOT publish with `InvariantGlobalization` disabled validates all 31 language tables and the English fallback one by one; the linux-x64 job in `aot.yml` runs it with `AOT_CHECK_LOCALES=1` so a lost property cannot degrade silently
+- **Message table size corrected**: 76 entries in the client, 4 in the extensions; the deprecated package closure record was added
+
+### Dependency Upgrades (stable only)
+- `NewLife.Core` upgraded to the stable `12.1.2026.1201`; packages that publish to NuGet no longer reference beta builds
+- `Microsoft.Extensions` family bumped to the newest patch of each target framework's major line: net8.0 `DataProtection` `8.0.34`, net9.0 `9.0.23`, net10.0 `10.0.15`, net5.0 `System.Security.Cryptography.Xml` `6.0.2`
+- `Microsoft.SourceLink.GitHub` `11.0.100`; test components `Microsoft.NET.Test.Sdk` `18.12.0` and `NewLife.UnitTest` `1.2.2026.1201`; samples on `Swashbuckle.AspNetCore` `11.0.1` (RedisSwitch stays at `10.3.1` because of its `Microsoft.OpenApi` 2.x constraint)
+
+### CI & Engineering
+- NuGet publishing migrated to Trusted Publishing (OIDC); the package version must match the tag, and a mismatched tag versus `VersionPrefix` fails the release
+- GitHub Actions upgraded to the latest majors: checkout v7, setup-dotnet v6, upload-artifact v7, setup-qemu-action v4
+
+### Documentation
+- README badge layout unified and the ecosystem map synced to 8 layers / 44 items; framework coverage updated to netcoreapp3.1 → net11
 
 ---
 

@@ -68,7 +68,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 
 | 項目 | 対応範囲 |
 | --- | --- |
-| ターゲットフレームワーク | 1 つのパッケージで net45、net461、netstandard2.0、netstandard2.1、net8.0 に対応。拡張パッケージは netcoreapp3.1 → net10 を追加 |
+| ターゲットフレームワーク | 1 つのパッケージで net45、net461、netstandard2.0、netstandard2.1、net8.0 に対応。拡張パッケージは netcoreapp3.1 → net11 を追加 |
 | OS とアーキテクチャ | Windows、Linux、macOS、Android、iOS。x64、arm64、loongarch64、riscv64、s390x |
 | NativeAOT | `net8.0` は `IsAotCompatible` チェック付きで提供。`AotSmoke/` と CI スモークマトリクスが win-x64 / linux-x64 / linux-arm64 / linux-la64（LA64 は QEMU 経由）をカバーし、win-arm64、macOS、musl RID はネイティブでコンパイル。linux-x64 がブロッキングゲートで、その他は監視対象 — 詳細は [AOT 互換性](Doc/AOT兼容性分析.md) |
 
@@ -173,7 +173,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 
 | 機能 | 主な特長 |
 | --- | --- |
-| マルチターゲット | net45 / net461 / netstandard2.0 / netstandard2.1 / net8.0。拡張パッケージは netcoreapp3.1 → net10 をカバー。 |
+| マルチターゲット | net45 / net461 / netstandard2.0 / netstandard2.1 / net8.0。拡張パッケージは netcoreapp3.1 → net11 をカバー。 |
 | 厳密名 | `newlife.snk` で署名され、アセンブリの再ビルドと差し替えが可能。 |
 | NativeAOT | `IsAotCompatible` による静的チェック、`AotSmoke/` プロジェクト、マルチ RID の CI マトリクス。 |
 | ASP.NET Core パッケージ | `NewLife.Redis.Extensions` が `AddRedisCaching` を通じて `IDistributedCache` と `FullRedis` を登録。 |

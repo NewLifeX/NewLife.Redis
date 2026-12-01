@@ -21,7 +21,7 @@
 | `IDataProtection` | 数据保护密钥持久化到 Redis（`PersistKeysToRedis`） |
 | DI 依赖注入 | 一行 `AddDistributedRedisCache` 自动注册全部服务 |
 | 继承 FullRedis | `RedisCache` 继承 `FullRedis`，可直接调用全部 Redis 数据结构 |
-| 宽框架覆盖 | netcoreapp3.1 / net5.0 ~ net10.0 / netstandard2.0 / netstandard2.1 |
+| 宽框架覆盖 | netcoreapp3.1 / net5.0 ~ net11.0 / netstandard2.0 / netstandard2.1 |
 
 ---
 
@@ -124,7 +124,7 @@ builder.Services.AddDataProtection()
 | 版本系列 | v5.5 | v6.5+ |
 | IDistributedCache | ✅ | ✅ |
 | IDataProtection 持久化 | ❌ | ✅ |
-| 框架覆盖 | net461; netstandard2.0; netstandard2.1 | netcoreapp3.1 ~ net10.0; netstandard2.0/2.1 |
+| 框架覆盖 | net461; netstandard2.0; netstandard2.1 | netcoreapp3.1 ~ net11.0; netstandard2.0/2.1 |
 | RedisCache 基类 | 独立类，包装 FullRedis | **继承 FullRedis**，全功能可用 |
 | 命名空间 | `NewLife.Extensions.Caching.Redis` | `NewLife.Redis.Extensions` |
 

@@ -19,7 +19,7 @@
 | `IDataProtection` | Persist data protection keys to Redis (`PersistKeysToRedis`) |
 | DI Integration | Single `AddDistributedRedisCache` call registers all services |
 | Inherits FullRedis | `RedisCache` inherits `FullRedis` — full data structure access |
-| Broad Framework Coverage | netcoreapp3.1 / net5.0 ~ net10.0 / netstandard2.0 / netstandard2.1 |
+| Broad Framework Coverage | netcoreapp3.1 / net5.0 ~ net11.0 / netstandard2.0 / netstandard2.1 |
 
 ---
 
@@ -122,7 +122,7 @@ This is the direct successor to `NewLife.Extensions.Caching.Redis` (v5.5), offer
 | Version Series | v5.5 | v6.5+ |
 | IDistributedCache | ✅ | ✅ |
 | IDataProtection Persistence | ❌ | ✅ |
-| Framework Coverage | net461; netstandard2.0; netstandard2.1 | netcoreapp3.1 ~ net10.0; netstandard2.0/2.1 |
+| Framework Coverage | net461; netstandard2.0; netstandard2.1 | netcoreapp3.1 ~ net11.0; netstandard2.0/2.1 |
 | RedisCache Base Class | Standalone class, wraps FullRedis | **Inherits FullRedis**, full API available |
 | Namespace | `NewLife.Extensions.Caching.Redis` | `NewLife.Redis.Extensions` |
 

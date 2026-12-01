@@ -68,7 +68,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 
 | 項目 | 涵蓋範圍 |
 | --- | --- |
-| 目標框架 | 單一套件：net45、net461、netstandard2.0、netstandard2.1、net8.0；擴充套件額外涵蓋 netcoreapp3.1 → net10 |
+| 目標框架 | 單一套件：net45、net461、netstandard2.0、netstandard2.1、net8.0；擴充套件額外涵蓋 netcoreapp3.1 → net11 |
 | 作業系統與架構 | Windows、Linux、macOS、Android、iOS；x64、arm64、loongarch64、riscv64、s390x |
 | NativeAOT | `net8.0` 隨附 `IsAotCompatible` 檢查；`AotSmoke/` 搭配 CI 冒煙矩陣涵蓋 win-x64 / linux-x64 / linux-arm64 / linux-la64（LA64 透過 QEMU），win-arm64、macOS 與 musl RID 則為原生編譯。linux-x64 為阻斷性關卡，其餘持續觀察 — 詳見 [AOT 相容性](Doc/AOT兼容性分析.md) |
 
@@ -173,7 +173,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 
 | 能力 | 關鍵特性 |
 | --- | --- |
-| 多目標 | net45 / net461 / netstandard2.0 / netstandard2.1 / net8.0；擴充套件涵蓋 netcoreapp3.1 → net10。 |
+| 多目標 | net45 / net461 / netstandard2.0 / netstandard2.1 / net8.0；擴充套件涵蓋 netcoreapp3.1 → net11。 |
 | 強式命名 | 以 `newlife.snk` 簽章，組件可重建替換。 |
 | NativeAOT | `IsAotCompatible` 靜態檢查、`AotSmoke/` 專案與多 RID CI 矩陣。 |
 | ASP.NET Core 套件 | `NewLife.Redis.Extensions` 透過 `AddRedisCaching` 註冊 `IDistributedCache` 與 `FullRedis`。 |

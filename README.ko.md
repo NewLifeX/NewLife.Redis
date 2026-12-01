@@ -68,7 +68,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 
 | 항목 | 지원 범위 |
 | --- | --- |
-| 대상 프레임워크 | 단일 패키지: net45, net461, netstandard2.0, netstandard2.1, net8.0; 확장 패키지는 netcoreapp3.1 → net10 추가 지원 |
+| 대상 프레임워크 | 단일 패키지: net45, net461, netstandard2.0, netstandard2.1, net8.0; 확장 패키지는 netcoreapp3.1 → net11 추가 지원 |
 | 운영체제 및 아키텍처 | Windows, Linux, macOS, Android, iOS; x64, arm64, loongarch64, riscv64, s390x |
 | NativeAOT | `net8.0`은 `IsAotCompatible` 검사와 함께 제공됩니다. `AotSmoke/`와 CI 스모크 매트릭스가 win-x64 / linux-x64 / linux-arm64 / linux-la64(LA64는 QEMU 경유)를 커버하며, win-arm64, macOS 및 musl RID는 네이티브로 컴파일됩니다. linux-x64가 차단 게이트이고 나머지는 관찰 대상입니다 — [AOT 호환성](Doc/AOT兼容性分析.md) 참조 |
 
@@ -173,7 +173,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 
 | 기능 | 핵심 특징 |
 | --- | --- |
-| 멀티 타기팅 | net45 / net461 / netstandard2.0 / netstandard2.1 / net8.0; 확장 패키지는 netcoreapp3.1 → net10을 커버합니다. |
+| 멀티 타기팅 | net45 / net461 / netstandard2.0 / netstandard2.1 / net8.0; 확장 패키지는 netcoreapp3.1 → net11을 커버합니다. |
 | 강력한 이름(Strong Name) | `newlife.snk`로 서명되어 어셈블리를 다시 빌드해 교체할 수 있습니다. |
 | NativeAOT | `IsAotCompatible` 정적 검사, `AotSmoke/` 프로젝트, 다중 RID CI 매트릭스. |
 | ASP.NET Core 패키지 | `NewLife.Redis.Extensions`가 `AddRedisCaching`을 통해 `IDistributedCache`와 `FullRedis`를 등록합니다. |

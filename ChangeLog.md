@@ -1,6 +1,9 @@
 # NewLife.Redis 变更日志
 
-## v7.0.2026.1026 (2026-10-26)
+## v7.0.2026.1201 (2026-12-01)
+
+### 新特性
+- **新增 net11.0 目标框架**：`NewLife.Redis.Extensions` 增加 net11.0 资产；测试工程、AOT 分析器门禁、CI 测试矩阵与包资产校验同步支持 net11.0（含 `-windows` 变体）
 
 ### Bug 修复
 - **[fix]** 修复连接异常销毁后跳过 `Pool.Return`，槽位泄漏并最终抛出 `PoolFullException`（如 AllPool 已有 100,000 达到最大值）
@@ -8,6 +11,23 @@
 - `TryDispose` 移到「`++i >= Retry` 则抛出」之前。顺序反过来时，最后一次失败来不及销毁，`finally` 会把坏连接归还进空闲池。`RedisException`、以及非网络异常仍归还活连接
 - `Redis.Execute` / `ExecuteAsync`、`FullRedis` 节点执行与 `ExecuteAsync`、PubSub 退订失败、事务 `DISCARD` 失败都是这一处：先销毁不可复用的连接，再 `Return`
 - **测试**：`PoolFullExceptionReproTests` 使用名为 All 的池，连续失败次数超过 `PoolMax`。修复前抛出池满异常，修复后繁忙数仍为 0
+
+### 测试与质量
+- **AOT 分析器门禁**：修复 Core 为 `Cache.CreateEventBus` 增加保留注解后重写产生的 IL2095，移除原 IL2091 抑制，分析器与 ILC 维持 0 告警
+- **AotSmoke 场景 24**：关闭 `InvariantGlobalization` 的 NativeAOT 发布逐一校验 31 种语言词表与英文回退；`aot.yml` 的 linux-x64 以 `AOT_CHECK_LOCALES=1` 实跑，防止属性丢失后静默退化
+- **词表规模校正**：主库 76 条、扩展组件 4 条，补充废弃包词表收口记录
+
+### 依赖升级（仅正式版）
+- `NewLife.Core` 升级至 `12.1.2026.1201` 正式版，发包工程不再引用 beta 版本
+- `Microsoft.Extensions` 系列按目标框架主版本升级到最新补丁：net8.0 `DataProtection` `8.0.34`、net9.0 `9.0.23`、net10.0 `10.0.15`、net5.0 `System.Security.Cryptography.Xml` `6.0.2`
+- `Microsoft.SourceLink.GitHub` `11.0.100`；测试组件 `Microsoft.NET.Test.Sdk` `18.12.0`、`NewLife.UnitTest` `1.2.2026.1201`；示例 `Swashbuckle.AspNetCore` `11.0.1`（RedisSwitch 受 `Microsoft.OpenApi` 2.x 约束保持 `10.3.1`）
+
+### CI 与工程
+- NuGet 发布迁移到 Trusted Publishing（OIDC），包版本与 tag 严格一致，tag 与 `VersionPrefix` 不一致时发版直接失败
+- GitHub Actions 升级到最新主版本：checkout v7、setup-dotnet v6、upload-artifact v7、setup-qemu-action v4
+
+### 文档
+- README 徽章排列统一，生态版图同步至 8 层 44 项；目标框架覆盖更新为 netcoreapp3.1 → net11
 
 ---
 
