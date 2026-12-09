@@ -70,7 +70,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 | --- | --- |
 | 目標框架 | 單一套件：net45、net461、netstandard2.0、netstandard2.1、net8.0；擴充套件額外涵蓋 netcoreapp3.1 → net11 |
 | 作業系統與架構 | Windows、Linux、macOS、Android、iOS；x64、arm64、loongarch64、riscv64、s390x |
-| NativeAOT | `net8.0` 隨附 `IsAotCompatible` 檢查；`AotSmoke/` 搭配 CI 冒煙矩陣涵蓋 win-x64 / linux-x64 / linux-arm64 / linux-la64（LA64 透過 QEMU），win-arm64、macOS 與 musl RID 則為原生編譯。linux-x64 為阻斷性關卡，其餘持續觀察 — 詳見 [AOT 相容性](Doc/AOT兼容性分析.md) |
+| NativeAOT | `net8.0` 隨附 `IsAotCompatible` 檢查；`AotSmoke/` 搭配 CI 冒煙矩陣涵蓋 win-x64 / linux-x64 / linux-arm64 / linux-la64（LA64 透過 QEMU），win-arm64、macOS 與 musl RID 則為原生編譯。linux-x64 與 win-x64 為阻斷性關卡，其餘持續觀察。注意：JIT 使用 System.Text.Json，NativeAOT 回退 FastJson，複雜物件的 JSON 文字可能不同 — 詳見 [AOT 相容性](Doc/AOT兼容性分析.md) |
 
 ## 主要功能
 

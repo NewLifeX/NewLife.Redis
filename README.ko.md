@@ -70,7 +70,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 | --- | --- |
 | 대상 프레임워크 | 단일 패키지: net45, net461, netstandard2.0, netstandard2.1, net8.0; 확장 패키지는 netcoreapp3.1 → net11 추가 지원 |
 | 운영체제 및 아키텍처 | Windows, Linux, macOS, Android, iOS; x64, arm64, loongarch64, riscv64, s390x |
-| NativeAOT | `net8.0`은 `IsAotCompatible` 검사와 함께 제공됩니다. `AotSmoke/`와 CI 스모크 매트릭스가 win-x64 / linux-x64 / linux-arm64 / linux-la64(LA64는 QEMU 경유)를 커버하며, win-arm64, macOS 및 musl RID는 네이티브로 컴파일됩니다. linux-x64가 차단 게이트이고 나머지는 관찰 대상입니다 — [AOT 호환성](Doc/AOT兼容性分析.md) 참조 |
+| NativeAOT | `net8.0`은 `IsAotCompatible` 검사와 함께 제공됩니다. `AotSmoke/`와 CI 스모크 매트릭스가 win-x64 / linux-x64 / linux-arm64 / linux-la64(LA64는 QEMU 경유)를 커버하며, win-arm64, macOS 및 musl RID는 네이티브로 컴파일됩니다. linux-x64와 win-x64가 차단 게이트이고 나머지는 관찰 대상입니다. 참고: JIT는 System.Text.Json을, NativeAOT는 FastJson을 사용하므로 복잡한 객체의 JSON 텍스트가 다를 수 있습니다 — [AOT 호환성](Doc/AOT兼容性分析.md) 참조 |
 
 ## 주요 기능
 

@@ -12,7 +12,7 @@
 [![contributors](https://img.shields.io/github/contributors/NewLifeX/NewLife.Redis?logo=github)](https://github.com/NewLifeX/NewLife.Redis/graphs/contributors)
 
 <!-- lang:start -->
-🌐 [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [Italiano](README.it.md) | [Nederlands](README.nl.md) | [Polski](README.pl.md) | [Türkçe](README.tr.md) | [Bahasa Indonesia](README.id.md) | [فارسی](README.fa.md) | [한국어](README.ko.md) | [Tiếng Việt](README.vi.md) | [العربية](README.ar.md) | [ไทย](README.th.md) | [Bahasa Melayu](README.ms.md)
+🌐 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [Italiano](README.it.md) | [Nederlands](README.nl.md) | [Polski](README.pl.md) | [Türkçe](README.tr.md) | [فارسی](README.fa.md) | [한국어](README.ko.md) | [Tiếng Việt](README.vi.md) | [العربية](README.ar.md) | [ไทย](README.th.md) | [Bahasa Melayu](README.ms.md)
 <!-- lang:end -->
 > ⚠️ Terjemahan ini mungkin sudah usang; acuan resminya adalah [English README](README.md).
 
@@ -71,7 +71,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 | --- | --- |
 | Kerangka kerja target | Satu paket: net45, net461, netstandard2.0, netstandard2.1, net8.0; ekstensi menambahkan netcoreapp3.1 → net11 |
 | Sistem operasi dan arsitektur | Windows, Linux, macOS, Android, iOS; x64, arm64, loongarch64, riscv64, s390x |
-| NativeAOT | `net8.0` hadir dengan pemeriksaan `IsAotCompatible`; `AotSmoke/` serta matriks smoke CI mencakup win-x64 / linux-x64 / linux-arm64 / linux-la64 (LA64 melalui QEMU), sementara RID win-arm64, macOS, dan musl dikompilasi secara native. linux-x64 adalah gerbang pemblokir, sisanya dalam pengamatan — lihat [Kompatibilitas AOT](Doc/AOT兼容性分析.md) |
+| NativeAOT | `net8.0` hadir dengan pemeriksaan `IsAotCompatible`; `AotSmoke/` serta matriks smoke CI mencakup win-x64 / linux-x64 / linux-arm64 / linux-la64 (LA64 melalui QEMU), sementara RID win-arm64, macOS, dan musl dikompilasi secara native. linux-x64 dan win-x64 adalah gerbang pemblokir, sisanya dalam pengamatan. Catatan: JIT memakai System.Text.Json dan NativeAOT memakai FastJson, sehingga teks JSON objek kompleks dapat berbeda — lihat [Kompatibilitas AOT](Doc/AOT兼容性分析.md) |
 
 ## Fitur Utama
 

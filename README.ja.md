@@ -70,7 +70,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 | --- | --- |
 | ターゲットフレームワーク | 1 つのパッケージで net45、net461、netstandard2.0、netstandard2.1、net8.0 に対応。拡張パッケージは netcoreapp3.1 → net11 を追加 |
 | OS とアーキテクチャ | Windows、Linux、macOS、Android、iOS。x64、arm64、loongarch64、riscv64、s390x |
-| NativeAOT | `net8.0` は `IsAotCompatible` チェック付きで提供。`AotSmoke/` と CI スモークマトリクスが win-x64 / linux-x64 / linux-arm64 / linux-la64（LA64 は QEMU 経由）をカバーし、win-arm64、macOS、musl RID はネイティブでコンパイル。linux-x64 がブロッキングゲートで、その他は監視対象 — 詳細は [AOT 互換性](Doc/AOT兼容性分析.md) |
+| NativeAOT | `net8.0` は `IsAotCompatible` チェック付きで提供。`AotSmoke/` と CI スモークマトリクスが win-x64 / linux-x64 / linux-arm64 / linux-la64（LA64 は QEMU 経由）をカバーし、win-arm64、macOS、musl RID はネイティブでコンパイル。linux-x64 と win-x64 がブロッキングゲートで、その他は監視対象。注意：JIT では JSON に System.Text.Json、NativeAOT では FastJson を使用するため、複雑なオブジェクトの JSON テキストが異なる場合があります。詳細は [AOT 互換性](Doc/AOT兼容性分析.md) |
 
 ## 主な機能
 

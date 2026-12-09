@@ -13,12 +13,14 @@
 > 增量复验：2026-10-19｜新增 OTel ActivitySource、Valkey 检测、TairZSet 与 Redis 8.x 核心命令后：全解决方案 0 错误；XUnitTest 429 通过 / 10 跳过 / 0 失败；AOT 分析器 0 条 IL 告警；win-x64 NativeAOT 发布并运行 21 PASS / 2 SKIP。
 >
 > 复验：2026-11-09｜NewLife.Core 升级至 12.0.2026.1109-beta0553｜新增冒烟场景「运行时词表 本地化」，同时验证 InvariantGlobalization 英文回退与 NativeAOT 下的 31 种语言词表；全解决方案 0 错误；XUnitTest 431 通过 / 10 跳过 / 0 失败；AOT 分析器与 ILC 均 0 条 IL 告警（Core 新增 `Cache.CreateEventBus<TEvent>` 注解使重写出现 IL2095，已按同注解匹配清零）；win-x64 JIT 与 NativeAOT 各 22 PASS / 2 SKIP，关闭 InvariantGlobalization 的 NativeAOT 本地化冒烟 PASS。
+>
+> 复验：2026-12-09｜NewLife.Core 12.1.2026.1201 正式版（已是 NuGet 最新正式版，无需升级）｜`Redis.CreateSub` 去掉 `GetType().CreateInstance()` 反射，改为 `protected virtual Redis CreateInstance()` 覆写（新增冒烟场景 25 与 `BasicTest` 回归用例）；`aot.yml` 将 win-x64 转为阻断门禁；本机全解决方案编译 0 错误，XUnitTest 437 通过 / 10 跳过 / 0 失败，AotSmoke JIT 与 win-x64 NativeAOT 各 23 PASS / 2 SKIP，ILC 0 条告警。
 
 ---
 
 ## 1. 现状摘要
 
-- **库侧已达标**：主库与扩展包在 net8.0 目标常驻 `IsAotCompatible`，分析器扫描与 ILC 发布均 **0 条 AOT 告警**；核心链路 **24 场景三形态（JIT/裁剪/AOT）全通**（连接、RESP3、字符串、计数、哈希、列表、队列、可靠队列、泛型弹列、延迟队列、Stream、事件总线、多消费组队列、PubSub、JSON 对象/数组/字典、Message 字段解码、运行时词表本地化、集群路由、哨兵主从寻址）。
+- **库侧已达标**：主库与扩展包在 net8.0 目标常驻 `IsAotCompatible`，分析器扫描与 ILC 发布均 **0 条 AOT 告警**；核心链路 **25 场景三形态（JIT/裁剪/AOT）全通**（连接、子库、RESP3、字符串、计数、哈希、列表、队列、可靠队列、泛型弹列、延迟队列、Stream、事件总线、多消费组队列、PubSub、JSON 对象/数组/字典、Message 字段解码、运行时词表本地化、集群路由、哨兵主从寻址）。
 - **工程化配套就绪**：`AotSmoke` 冒烟工程入仓（JIT/AOT 双跑、非 0 退出码即失败），`aot.yml` CI 防回归（分析器告警阻断 + 多 RID 原生发布运行冒烟矩阵），边缘 RID（win-x86 / linux-arm）随同一工作流观察期覆盖，普通单元测试同步覆盖四平台（详见 §6）。
 - **改造前基线**：主库原目标框架 net45/net461/netstandard2.0/netstandard2.1，不含 net8.0+ 且未启用分析器；net8.0 + IsAotCompatible 实测 **6 条 AOT 告警**（已全部处置，见 §2.2 处置档案）。
 - **已知边界**：AOT 下 JSON 主机按动态代码能力显式选择（JIT=SystemJson / AOT=FastJson，属有意设计，见 §2.4）；运行期类型与嵌套类型的反射解码要求调用方以泛型入口或静态引用保根（§3）。
@@ -27,28 +29,28 @@
 
 ## 2. 实测数据
 
-### 2.1 冒烟矩阵（24 场景，JIT/裁剪/AOT 三形态）
+### 2.1 冒烟矩阵（25 场景，JIT/裁剪/AOT 三形态）
 
 | # | 场景 | # | 场景 |
 |---|------|---|------|
-| 1 | 连接与服务器信息（INFO/版本） | 12 | Object 值字典 JSON 存取（`Dictionary<String,Object>`） |
-| 2 | RESP3 协议（HELLO 3 协商） | 13 | Stream 追加/读取（`GetStream<T>`） |
-| 3 | 字符串 Set/Get | 14 | 列表范围读取（LRANGE→`T[]`，Array 转换分支） |
-| 4 | 整数 INCR | 15 | JSON 数组 存取（`T[]` 经编码器） |
-| 5 | Hash 字典 | 16 | 泛型弹列 BLPOP/BRPOP（JSON 解码） |
-| 6 | List 列表 | 17 | 延迟队列 延迟投递（`GetDelayQueue<T>`） |
-| 7 | 队列 生产/消费（`GetQueue<T>`） | 18 | Message 字段解码（`GetBody<T>` 反射路径，含嵌套类型） |
-| 8 | 可靠队列 生产/消费（`GetReliableQueue<T>`） | 19 | 事件总线 发布/订阅（`RedisEventBus<T>`） |
-| 9 | JsonHelper 泛型往返 | 20 | 多消费组队列 发布/订阅（`MultipleConsumerGroupsQueue<T>`） |
-| 10 | 自定义对象 Redis 存取（编码器链路） | 21 | PubSub 发布/订阅（`PubSub`） |
-| 11 | 复杂类型字典 JSON 存取（`Dictionary<String,Int32>`） | 22 | 集群模式 路由存取（`FullRedis` 集群发现 + MOVED 重定向 + 同槽批量） |
-|  |  | 23 | 哨兵 节点发现与主从寻址（`RedisSentinel` 发现/切换/数据面） |
-|  |  | 24 | 运行时词表 本地化（InvariantGlobalization 英文回退；非 invariant 发布校验中文译文） |
+| 1 | 运行时词表 本地化（InvariantGlobalization 英文回退；非 invariant 发布校验 31 种语言） | 14 | 延迟队列 延迟投递（`GetDelayQueue<T>`） |
+| 2 | 连接与服务器信息（INFO/版本） | 15 | JsonHelper 泛型往返 |
+| 3 | 子库 CreateSub（`CreateInstance` 覆写，无反射） | 16 | 自定义对象 Redis 存取（编码器链路） |
+| 4 | RESP3 协议（HELLO 3 协商） | 17 | 复杂类型字典 JSON 存取（`Dictionary<String,Int32>`） |
+| 5 | 字符串 Set/Get | 18 | Object 值字典 JSON 存取（`Dictionary<String,Object>`） |
+| 6 | 整数 INCR | 19 | Stream 追加/读取（`GetStream<T>`） |
+| 7 | Hash 字典 | 20 | 列表范围读取（LRANGE→`T[]`，Array 转换分支） |
+| 8 | List 列表 | 21 | JSON 数组 存取（`T[]` 经编码器） |
+| 9 | 队列 生产/消费（`GetQueue<T>`） | 22 | Message 字段解码（`GetBody<T>` 反射路径，含嵌套类型） |
+| 10 | 可靠队列 生产/消费（`GetReliableQueue<T>`） | 23 | 事件总线 发布/订阅（`RedisEventBus<T>`） |
+| 11 | 泛型弹列 BLPOP/BRPOP（JSON 解码） | 24 | 多消费组队列 发布/订阅（`MultipleConsumerGroupsQueue<T>`） |
+| 12 | 集群模式 路由存取（集群发现 + MOVED 重定向 + 同槽批量） | 25 | PubSub 发布/订阅（`PubSub`） |
+| 13 | 哨兵 节点发现与主从寻址（`RedisSentinel` 发现/切换/数据面） |  |  |
 
 > 冒烟工程：仓库 `AotSmoke/`（`<PublishAot>true</PublishAot>`，JIT/AOT 运行均固定严格 AOT 姿态：`IsDynamicCodeSupported=False`）。
 > 环境：.NET SDK 10.0.401 + win-x64 NativeAOT + 本机 Redis 6.2.5；逐场景 PASS/FAIL，非 0 退出码即失败。
-> 拓扑场景（22/23）自带 `CheckTopo` TCP 探测：无拓扑时自动 SKIP；CI（`aot.yml`）自动搭建集群/哨兵拓扑，并以 `AOT_REQUIRE_TOPO=1` 严格实跑（拓扑缺失按场景失败处理，防静默 SKIP 丢失防回归）。
-> 本地化场景（24）在 `InvariantGlobalization=true` 时校验英文回退；CI 的 linux-x64 额外以 `-p:InvariantGlobalization=false` 发布并设置 `AOT_CHECK_LOCALES=1` 实跑 31 种语言词表，属性丢失会直接失败而不是静默退化为只验英文。
+> 拓扑场景（12/13）自带 `CheckTopo` TCP 探测：无拓扑时自动 SKIP；CI（`aot.yml`）自动搭建集群/哨兵拓扑，并以 `AOT_REQUIRE_TOPO=1` 严格实跑（拓扑缺失按场景失败处理，防静默 SKIP 丢失防回归）。
+> 本地化场景（1）在 `InvariantGlobalization=true` 时校验英文回退；CI 的 linux-x64 额外以 `-p:InvariantGlobalization=false` 发布并设置 `AOT_CHECK_LOCALES=1` 实跑 31 种语言词表，属性丢失会直接失败而不是静默退化为只验英文。
 
 ### 2.2 分析器扫描（库侧，net8.0 + IsAotCompatible）
 
@@ -82,7 +84,7 @@
 | 改造后 AOT / 动态代码不可用 | `FastJson` | `RuntimeFeature.IsDynamicCodeSupported` 显式守卫回退（有意设计） |
 
 - AOT 回退 FastJson 属有意设计：实测 SystemJson 在原生编译下对 `Dictionary<String,Int32>` 等泛型集合缺少转换器原生代码（`DictionaryOfTKeyTValueConverter` 抛 `NotSupportedException`），而 FastJson 对静态保根类型全通。
-- 24 场景在三种发布形态下实测均通过（JIT/裁剪/NativeAOT）；差异影响序列化细节（格式/性能），使用时以实际主机行为为准。
+- 25 场景在三种发布形态下实测均通过（JIT/裁剪/NativeAOT）；差异影响序列化细节（格式/性能），使用时以实际主机行为为准。
 
 ### 2.5 部署形态矩阵（同一冒烟工程）
 
@@ -110,8 +112,8 @@
 - 31 种语言的运行时词表由 NewLife.Core 源生成器在编译期写入程序集，不使用 `ResourceManager` 与卫星程序集；译文按需 Deflate 解压，NativeAOT 下无动态代码依赖。
 - 两套词表（主库 76 条、扩展组件 4 条）均通过模块初始化器注册；注册失败仅影响译文命中，运行时按英文回退。
 - 协议数字、日期与布尔值按 `InvariantCulture` 编码和解析，与 `AotSmoke` 的 `InvariantGlobalization=true` 姿态保持一致。
-- `AotSmoke` 默认 `InvariantGlobalization=true`：命名区域性不可用，源生成器捕获 `CultureNotFoundException` 后跳过注册，冒烟场景不依赖区域性数据，24 个场景实测通过。
-- 场景 24「运行时词表 本地化」覆盖 AOT × 多语言：invariant 发布校验英文回退，关闭 invariant 的 NativeAOT 发布逐一校验 31 种语言均已注册；CI 的 linux-x64 以 `AOT_CHECK_LOCALES=1` 强制实跑，属性丢失即失败。
+- `AotSmoke` 默认 `InvariantGlobalization=true`：命名区域性不可用，源生成器捕获 `CultureNotFoundException` 后跳过注册，冒烟场景不依赖区域性数据，25 个场景实测通过。
+- 场景 1「运行时词表 本地化」覆盖 AOT × 多语言：invariant 发布校验英文回退，关闭 invariant 的 NativeAOT 发布逐一校验 31 种语言均已注册；CI 的 linux-x64 以 `AOT_CHECK_LOCALES=1` 强制实跑，属性丢失即失败。
 - `LocalizationTests` 在 invariant 模式下由 `LocalizationFactAttribute` 自动跳过；正常环境逐一验证 31 种语言与扩展组件词表。
 - AOT/裁剪分析器对多语言代码保持 **0 条 IL 告警**。
 
@@ -123,6 +125,7 @@
 |----|------|-----------|
 | JSON 主机 AOT 回退 | `RedisEncoder.cs` | 已收口：由反射静默降级改为 `RuntimeFeature.IsDynamicCodeSupported` 显式守卫选择；AOT 回退 FastJson 属有意设计（STJ 泛型集合转换器在原生编译缺代码），详见 §2.4 |
 | 运行期类型 JSON 路径 | `Message.GetBody<T>` 等 | 泛型 T 已按 `PublicProperties \| PublicParameterlessConstructor` 保根；**嵌套/属性类型不在注解覆盖面内**，要求调用方以泛型入口（如 `JsonHelper.ToJsonEntity<T>`）或静态引用保根——AOT 冒烟以「嵌套类型构造函数被裁剪」的实测案例固化该边界 |
+| JSON 主机在 JIT 与 AOT 间不一致 | `RedisEncoder.cs` | **使用者须知**：同一类型经 JIT（SystemJson）与 NativeAOT（FastJson）序列化后的 JSON 文本可能不同（属性顺序、空值、数字格式），JIT/AOT 混部或从原生实例读回 JIT 写入的复杂对象时需自行权衡；简单基元/字符串/数字不受影响 |
 | 协议数组转换 | `RedisClient.TryConvert` | 常见元素类型走静态构造；运行期动态构造的泛型实例化元素类型由 ILC 按静态引用保根，未保根时运行期失败，边界已抑制声明 |
 | 动态能力 | 与 NewLife.Core 一致 | 脚本/插件/DLR/表达式编译等动态能力在 AOT 下按空值或明确异常降级，不静默错 |
 
@@ -135,12 +138,12 @@
 | 1 | net8.0 目标框架 | 主库新增 net8.0（同一套源码）；主库与扩展包常驻启用 `IsAotCompatible` | ✅ |
 | 2 | AOT 告警清零 | 6 条告警全部处置（注解传导 + 边界声明 + 静态数组构造），分析器与 ILC 均 0 告警 | ✅ |
 | 3 | 冒烟工程入仓 | `AotSmoke/`（23 场景，含 RESP3、可靠队列、泛型弹列、延迟队列、事件总线、多消费组队列、PubSub、Message 字段解码与集群/哨兵拓扑），纳入解决方案 | ✅ |
-| 4 | CI 防回归 | `.github/workflows/aot.yml`：分析器告警阻断 + linux-x64 NativeAOT 发布运行冒烟 | ✅ |
+| 4 | CI 防回归 | `.github/workflows/aot.yml`：分析器告警阻断 + linux-x64 / win-x64 NativeAOT 发布运行冒烟 | ✅ |
 | 5 | 文档与声明 | 本文档更新；Readme 中英文增补 NativeAOT 支持说明 | ✅ |
 | 6 | 注解垫片清理 | 删除本地 `Common/AotAnnotations.cs`，旧 TFM 注解特性统一由 NewLife.Core 公开存根提供，384 条 CS0436 类型重复告警清零 | ✅ |
 | 7 | CI 拓扑实跑 | `aot.yml` 冒烟任务自动搭建集群（7000-7002）与哨兵（主 7480 / 哨兵 26379）；`AotSmoke` 支持 `AOT_REQUIRE_TOPO=1` 严格模式（拓扑缺失按场景失败处理），CI 23 场景全实跑不再 SKIP | ✅ |
-| 8 | 多 RID 矩阵 | `aot.yml` 扩展为 smoke 矩阵（win-x64 / win-arm64 / linux-x64 / linux-arm64 / osx-arm64 / osx-x64 原生 runner）+ la64（QEMU 仿真 + 龙芯 SDK）+ musl 双架构（alpine 容器）+ 边缘 RID（win-x86 / linux-arm，并入同一工作流）；`test.yml` 单测同步覆盖 win-x64 / linux-x64 / linux-arm64 / linux-la64；`mobile.yml` 覆盖 Android 模拟器与 iOS 模拟器；`arch.yml` 覆盖 QEMU riscv64 / s390x；全部随 push/PR 与手动触发（不设夜间任务）；仅 linux-x64 阻断，其余观察期 | ✅ |
-| 9 | AOT × 多语言冒烟 | `AotSmoke` 新增场景 24「运行时词表 本地化」；`aot.yml` 的 linux-x64 追加关闭 `InvariantGlobalization` 的原生发布并设 `AOT_CHECK_LOCALES=1` 实跑 31 种语言词表；随 Core 12.0.2026.1109 的 `Cache.CreateEventBus<TEvent>` 注解同步匹配，IL2095 清零 | ✅ |
+| 8 | 多 RID 矩阵 | `aot.yml` 扩展为 smoke 矩阵（win-x64 / win-arm64 / linux-x64 / linux-arm64 / osx-arm64 / osx-x64 原生 runner）+ la64（QEMU 仿真 + 龙芯 SDK）+ musl 双架构（alpine 容器）+ 边缘 RID（win-x86 / linux-arm，并入同一工作流）；`test.yml` 单测同步覆盖 win-x64 / linux-x64 / linux-arm64 / linux-la64；`mobile.yml` 覆盖 Android 模拟器与 iOS 模拟器；`arch.yml` 覆盖 QEMU riscv64 / s390x；全部随 push/PR 与手动触发（不设夜间任务）；linux-x64 与 win-x64 阻断，其余观察期 | ✅ |
+| 9 | AOT × 多语言冒烟 | `AotSmoke` 新增场景「运行时词表 本地化」；`aot.yml` 的 linux-x64 追加关闭 `InvariantGlobalization` 的原生发布并设 `AOT_CHECK_LOCALES=1` 实跑 31 种语言词表；随 Core 12.0.2026.1109 的 `Cache.CreateEventBus<TEvent>` 注解同步匹配，IL2095 清零 | ✅ |
 
 ---
 
@@ -182,7 +185,7 @@ $env:AOT_CHECK_LOCALES='1'; .\out-loc\AotSmoke.exe; Remove-Item Env:AOT_CHECK_LO
 | 层级 | 目标 RID | 单元测试 | AOT 冒烟 | runner / 载体 | Redis 载体 | 状态 |
 |---|---|---|---|---|---|---|
 | 必选 | linux-x64 | ✔ 阻断 | ✔ 阻断 | ubuntu-latest | redis-github-action（docker） | 门禁（现状基线） |
-| 必选 | win-x64 | ✔ | ✔ | windows-latest | Chocolatey memurai-developer | 观察期 |
+| 必选 | win-x64 | ✔ 阻断 | ✔ 阻断 | windows-latest | Chocolatey memurai-developer | 门禁（开发者主力平台） |
 | 必选 | linux-arm64 | ✔ | ✔ | ubuntu-24.04-arm | apt redis-server | 观察期 |
 | 必选 | linux-la64 | ✔（QEMU） | ✔ JIT（QEMU）+ NativeAOT 发布探索 | ubuntu-latest + QEMU binfmt + 龙芯 SDK | 宿主 x64 容器镜像（仿真进程共享宿主回环网络） | 观察期 |
 | 扩展 | win-arm64 | — | ✔ | windows-11-arm | memurai（x64 仿真） | 观察期 |
@@ -191,7 +194,7 @@ $env:AOT_CHECK_LOCALES='1'; .\out-loc\AotSmoke.exe; Remove-Item Env:AOT_CHECK_LO
 | 边缘 | win-x86 | — | ✔ 交叉发布运行 | windows-latest | memurai | 观察期 |
 | 边缘 | linux-arm（32 位） | — | JIT（QEMU 容器）+ 交叉发布探索 | ubuntu-latest + arm32v7 容器 | 容器内 apt redis | 观察期 |
 
-- **观察期约定**：新增平台 job 均带 `continue-on-error`，连续稳定全绿后逐项转阻断门禁（linux-x64 阻断基线保持）。
+- **观察期约定**：新增平台 job 均带 `continue-on-error`，连续稳定全绿后逐项转阻断门禁（linux-x64 与 win-x64 阻断基线保持）。
 - **触发方式**：全部任务随 push/PR 与手动触发（workflow_dispatch）运行，不设夜间任务（多代码库服务端场景下，代码可能十天半月才同步到 GitHub，夜间空跑无意义）。
 - **移动端覆盖**：`mobile.yml` 在 Android 模拟器与 iOS 模拟器构建并运行 `Samples/MobileSmoke`，分别以 logcat `SMOKE_OK` 与应用容器 `smoke.json` 判定通过；移动端关闭链路裁剪，用于验证 API 与运行时兼容，不作为 NativeAOT 结论。
 - **指令集覆盖**：`arch.yml` 在 QEMU riscv64 / s390x 容器内运行 `AotSmoke` 的 JIT 冒烟（s390x 同时验证大端字节序）；这两个架构无官方 NativeAOT runtime pack，AOT 结论仍以已列 RID 为准。

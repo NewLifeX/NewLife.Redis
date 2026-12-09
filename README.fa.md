@@ -72,7 +72,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 | --- | --- |
 | چارچوب‌های هدف | یک بسته: net45، net461، netstandard2.0، netstandard2.1، net8.0؛ بسته‌های افزونه netcoreapp3.1 → net11 را اضافه می‌کنند |
 | سیستم‌عامل و معماری | Windows، Linux، macOS، Android، iOS؛ x64، arm64، loongarch64، riscv64، s390x |
-| NativeAOT | `net8.0` همراه با بررسی‌های `IsAotCompatible` عرضه می‌شود؛ `AotSmoke/` به‌همراه ماتریس دود CI پوشش win-x64 / linux-x64 / linux-arm64 / linux-la64 (LA64 از طریق QEMU) را می‌دهند، در حالی که win-arm64، macOS و RIDهای musl به‌صورت بومی کامپایل می‌شوند. linux-x64 دروازه مسدودکننده است و بقیه زیر مشاهده هستند — بنگرید به [سازگاری AOT](Doc/AOT兼容性分析.md) |
+| NativeAOT | `net8.0` همراه با بررسی‌های `IsAotCompatible` عرضه می‌شود؛ `AotSmoke/` به‌همراه ماتریس دود CI پوشش win-x64 / linux-x64 / linux-arm64 / linux-la64 (LA64 از طریق QEMU) را می‌دهند، در حالی که win-arm64، macOS و RIDهای musl به‌صورت بومی کامپایل می‌شوند. linux-x64 و win-x64 دروازه‌های مسدودکننده هستند و بقیه زیر مشاهده هستند. توجه: JIT از System.Text.Json و NativeAOT از FastJson استفاده می‌کند، بنابراین متن JSON اشیای پیچیده ممکن است متفاوت باشد — بنگرید به [سازگاری AOT](Doc/AOT兼容性分析.md) |
 
 ## ویژگی‌های اصلی
 

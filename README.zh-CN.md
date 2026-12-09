@@ -72,7 +72,7 @@ var rds = FullRedis.Create("server=127.0.0.1:6379;password=pass;db=0;timeout=300
 | --- | --- |
 | 目标框架 | 单包：net45、net461、netstandard2.0、netstandard2.1、net8.0；扩展包再覆盖 netcoreapp3.1 → net11 |
 | 系统与架构 | Windows、Linux、macOS、Android、iOS；x64、arm64、loongarch64、riscv64、s390x |
-| NativeAOT | `net8.0` 常驻 `IsAotCompatible` 静态校验；`AotSmoke/` 与 CI 冒烟矩阵覆盖 win-x64 / linux-x64 / linux-arm64 / linux-la64（LA64 经 QEMU 仿真），另含 win-arm64、macOS 与 musl RID 原生编译。linux-x64 为阻断门禁，其余处于观察期，详见 [AOT 兼容性](Doc/AOT兼容性分析.md) |
+| NativeAOT | `net8.0` 常驻 `IsAotCompatible` 静态校验；`AotSmoke/` 与 CI 冒烟矩阵覆盖 win-x64 / linux-x64 / linux-arm64 / linux-la64（LA64 经 QEMU 仿真），另含 win-arm64、macOS 与 musl RID 原生编译。linux-x64 与 win-x64 为阻断门禁，其余处于观察期。注意：JIT 下 JSON 使用 System.Text.Json，NativeAOT 下回退 FastJson，复杂对象的 JSON 文本可能不同，详见 [AOT 兼容性](Doc/AOT兼容性分析.md) |
 
 ## 主要功能
 
