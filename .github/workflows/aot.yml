@@ -30,7 +30,7 @@ jobs:
 
   # NativeAOT 冒烟矩阵：NativeAOT 官方不支持跨 OS 编译，每个 RID 用原生 runner 发布运行。
   # 必选覆盖 win-x64 / linux-x64 / linux-arm64 / linux-la64（LA64 见下方 la64 job，经 QEMU 仿真）；另含 win-arm64 与 osx 双架构。
-  # linux-x64 为阻断基线（保持既定门禁）；其余平台先观察期（continue-on-error），稳定全绿后逐项转阻断（见 Doc/AOT兼容性分析.md §6）。
+  # linux-x64 与 win-x64 为阻断基线（开发者主力平台 + 服务器基线）；其余平台先观察期（continue-on-error），稳定全绿后逐项转阻断（见 Doc/AOT兼容性分析.md §6）。
   smoke:
     name: smoke (${{ matrix.rid }})
     runs-on: ${{ matrix.os }}
@@ -47,7 +47,6 @@ jobs:
           - rid: win-x64
             os: windows-latest
             bin: AotSmoke.exe
-            experimental: true
           - rid: linux-arm64
             os: ubuntu-24.04-arm
             bin: AotSmoke
