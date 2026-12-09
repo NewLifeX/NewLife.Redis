@@ -133,6 +133,17 @@ Check("连接与服务器信息", () =>
     Console.WriteLine($"       服务器版本：{ver}");
 });
 
+Check("子库 CreateSub（CreateInstance 覆写，无反射）", () =>
+{
+    using var sub = redis.CreateSub(14);
+    if (sub.GetType() != typeof(FullRedis)) throw new InvalidOperationException($"子库类型不符：{sub.GetType().Name}");
+    if (sub.Db != 14) throw new InvalidOperationException($"子库 Db 不符：{sub.Db}");
+
+    sub.Set("aot:create-sub", "ok");
+    if (sub.Get<String>("aot:create-sub") != "ok") throw new InvalidOperationException("子库读写失败");
+    sub.Remove("aot:create-sub");
+});
+
 Check("RESP3 协议（HELLO 3 协商）", () =>
 {
     using var r3 = new FullRedis("127.0.0.1:6379", null!, 14) { ProtocolVersion = 3, Timeout = 3000 };

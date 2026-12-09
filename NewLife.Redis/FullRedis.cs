@@ -483,6 +483,10 @@ public class FullRedis : Redis
     #endregion
 
     #region 子库
+    /// <summary>创建同类型实例</summary>
+    /// <returns></returns>
+    protected override Redis CreateInstance() => new FullRedis();
+
     /// <summary>为同一服务器创建不同Db的子级库</summary>
     /// <param name="db"></param>
     /// <returns></returns>

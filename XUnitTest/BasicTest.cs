@@ -310,6 +310,23 @@ public class BasicTest
         Assert.NotNull(inf);
     }
 
+    [RedisFact(DisplayName = "CreateSub 返回子类实例且共享连接配置")]
+    public void CreateSub_ReturnsSubClassInstance()
+    {
+        // CreateSub 走 CreateInstance 覆写而非反射，子类重写后可返回自身类型（AOT 友好）
+        var rds = new SubRedis();
+        rds.Init(BasicTest.GetConfig());
+
+        using var sub = rds.CreateSub(3);
+        Assert.Equal(3, sub.Db);
+        Assert.Equal(rds.Server, sub.Server);
+    }
+
+    private sealed class SubRedis : Redis
+    {
+        protected override Redis CreateInstance() => new SubRedis();
+    }
+
     [RedisFact(DisplayName = "UNLINK异步删除测试")]
     public void UnlinkTest()
     {

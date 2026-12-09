@@ -813,12 +813,17 @@ public class Redis : Cache, IConfigMapping, ILogFeature
     #endregion
 
     #region 子库
+    /// <summary>创建同类型实例。供 CreateSub 使用，子类重写时注意保留无参构造</summary>
+    /// <remarks>默认创建 Redis 实例而非反射创建当前运行类型，保证子类未被裁剪时也能在 NativeAOT 下稳定工作</remarks>
+    /// <returns></returns>
+    protected virtual Redis CreateInstance() => new();
+
     /// <summary>为同一服务器创建不同Db的子级库</summary>
     /// <param name="db"></param>
     /// <returns></returns>
     public virtual Redis CreateSub(Int32 db)
     {
-        var rds = (GetType().CreateInstance() as Redis)!;
+        var rds = CreateInstance();
         rds.Server = Server;
         rds.Db = db;
         rds.UserName = UserName;
